@@ -7,6 +7,16 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-12
+
+### Added
+
+- Publish the profile as data at `/profile.json` (schema in `/profile.schema.json`): name, tagline, description, contact channels, the eight featured projects with icons, status, years and tags, the five latest English posts and the tech stack. The animated GitHub profile README (github.com/suenot/suenot) is generated from it, so the site and the README show the same facts.
+
+### Changed
+
+- Keep the contact channels in one list (`src/data/links.ts`), read by the Contact section and by `/profile.json`.
+
 ## [0.9.0] - 2026-12-06
 
 ### Added

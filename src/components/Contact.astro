@@ -2,6 +2,7 @@
 import { resumeUrl } from '../lib/cv';
 import { defaultLocale, isRtl, type Locale } from '../i18n/config';
 import { getHome } from '../i18n/home';
+import { channels } from '../data/links';
 
 interface Props {
   locale?: Locale;
@@ -9,23 +10,8 @@ interface Props {
 const { locale = defaultLocale } = Astro.props;
 const t = getHome(locale).contact;
 
-const links = [
-  { name: 'GitHub', handle: 'suenot', url: 'https://github.com/suenot' },
-  { name: 'Telegram', handle: '@suenot', url: 'https://t.me/suenot' },
-  { name: 'LinkedIn', handle: 'suenot', url: 'https://www.linkedin.com/in/suenot/' },
-  { name: t.cv, handle: 'PDF', url: resumeUrl(locale) },
-  { name: 'Email', handle: 'suenot@gmail.com', url: 'mailto:suenot@gmail.com' },
-  { name: 'Stack Overflow', handle: 'eugen-soloviov', url: 'https://stackoverflow.com/users/937966/eugen-soloviov' },
-  { name: 'Habr', handle: 'suenot', url: 'https://habr.com/ru/users/suenot/' },
-  { name: 'GitHub Packages', handle: 'suenot', url: 'https://github.com/suenot?tab=packages' },
-  { name: 'Docker Hub', handle: 'suenot', url: 'https://hub.docker.com/u/suenot' },
-  { name: 'PyPI', handle: 'suenot', url: 'https://pypi.org/user/suenot/' },
-  { name: 'crates.io', handle: 'suenot', url: 'https://crates.io/users/suenot' },
-  { name: 'npm', handle: '~suenot', url: 'https://www.npmjs.com/~suenot' },
-  { name: 'X / Twitter', handle: '@suenot', url: 'https://x.com/suenot' },
-  { name: 'Instagram', handle: 'evgeniy.soloviov', url: 'https://www.instagram.com/evgeniy.soloviov/' },
-  { name: 'Facebook', handle: 'soloviov.evgeniy', url: 'https://www.facebook.com/soloviov.evgeniy/' },
-];
+// CV goes after LinkedIn; the other channels come from src/data/links.ts.
+const links = [...channels.slice(0, 3), { name: t.cv, handle: 'PDF', url: resumeUrl(locale) }, ...channels.slice(3)];
 ---
 
 <section id="contact" class="contact terminal-section" aria-labelledby="contact-heading">

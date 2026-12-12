@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.suenot.com/profile.schema.json",
+  "title": "suenot.com profile",
+  "description": "Public profile of Eugen Soloviov, built from the suenot.com data. Version 1.",
+  "type": "object",
+  "required": [
+    "schema",
+    "site",
+    "version",
+    "person",
+    "links",
+    "featured",
+    "posts",
+    "tech"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema": {
+      "const": 1
+    },
+    "site": {
+      "type": "string",
+      "format": "uri"
+    },
+    "version": {
+      "type": "string",
+      "description": "suenot.com release (SemVer) that built this file"
+    },
+    "person": {
+      "type": "object",
+      "required": [
+        "name",
+        "handle",
+        "tagline",
+        "description",
+        "badge",
+        "motto",
+        "since"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "handle": {
+          "type": "string"
+        },
+        "tagline": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "badge": {
+          "type": "string"
+        },
+        "motto": {
+          "type": "string"
+        },
+        "since": {
+          "type": "object",
+          "required": [
+            "code",
+            "dev",
+            "trading"
+          ],
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "dev": {
+              "type": "integer"
+            },
+            "trading": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "handle",
+          "url"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "handle": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "featured": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "url",
+          "host",
+          "icon",
+          "title",
+          "role",
+          "status",
+          "years",
+          "tags",
+          "description"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "host": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Display host, null for code hosts"
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Absolute URL of the project icon (svg, png or ico)"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Job title shown instead of the role (CEO, CTO)"
+          },
+          "role": {
+            "enum": [
+              "founder",
+              "hired",
+              "partner"
+            ]
+          },
+          "status": {
+            "enum": [
+              "active",
+              "wip",
+              "concept",
+              "paused",
+              "left",
+              "rip"
+            ]
+          },
+          "years": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": [
+                "integer",
+                "string"
+              ]
+            },
+            "description": "[start] or [start, end | \"now\"]"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "posts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "title",
+          "description",
+          "url",
+          "date"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      }
+    },
+    "tech": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "primary",
+          "items"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "primary": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "color"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "color": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
