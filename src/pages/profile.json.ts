@@ -14,11 +14,15 @@ import { techCategories } from '../data/tech';
 import { channels } from '../data/links';
 import { getHome } from '../i18n/home';
 import { ui } from '../i18n/ui';
+import { getContributions } from '../i18n/contributions';
 
 const SITE = 'https://www.suenot.com';
+/** "04. projects" -> "projects": the site numbers sections by page order, other pages order them differently. */
+const unnumbered = (eyebrow: string) => eyebrow.replace(/^\d+\.\s*/, '');
 
 export const GET: APIRoute = async () => {
   const home = getHome('en');
+  const activity = getContributions('en');
   const posts = (await getCollection('blog', ({ data, id }) => id.startsWith('en/') && !data.draft))
     .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
     .slice(0, 5)
@@ -57,6 +61,20 @@ export const GET: APIRoute = async () => {
       description: home.projects.descs[project.descKey],
     })),
     posts,
+    labels: {
+      present: ui.en['projects.present'],
+      available: ui.en['footer.status_available'],
+      stats: { dev: home.hero.stat_dev, trading: home.hero.stat_trading, stars: home.hero.stat_stars, repos: home.hero.stat_repos },
+      roles: home.projects.roles,
+      status: home.projects.status,
+      sections: {
+        projects: { eyebrow: unnumbered(home.projects.eyebrow), heading: home.projects.heading, intro: home.projects.intro },
+        tech: { eyebrow: unnumbered(home.tech.eyebrow), heading: home.tech.heading },
+        contact: { eyebrow: unnumbered(home.contact.eyebrow), heading: home.contact.heading },
+        activity: { eyebrow: unnumbered(activity.eyebrow), heading: activity.heading, intro: activity.intro },
+        writing: { eyebrow: 'blog', heading: ui.en['blog.title'], intro: ui.en['blog.description'] },
+      },
+    },
     tech: techCategories.map((category) => ({ name: category.name, primary: Boolean(category.primary), items: category.items })),
   };
 

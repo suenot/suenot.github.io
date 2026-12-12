@@ -254,6 +254,78 @@
           }
         }
       }
+    },
+    "labels": {
+      "type": "object",
+      "description": "English interface labels from the site, so consumers reuse its wording",
+      "required": [
+        "present",
+        "available",
+        "stats",
+        "roles",
+        "status",
+        "sections"
+      ],
+      "properties": {
+        "present": {
+          "type": "string"
+        },
+        "available": {
+          "type": "string"
+        },
+        "stats": {
+          "type": "object",
+          "required": [
+            "dev",
+            "trading",
+            "stars",
+            "repos"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "roles": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "status": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "sections": {
+          "type": "object",
+          "required": [
+            "projects",
+            "tech",
+            "contact",
+            "activity",
+            "writing"
+          ],
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "eyebrow",
+              "heading"
+            ],
+            "properties": {
+              "eyebrow": {
+                "type": "string"
+              },
+              "heading": {
+                "type": "string"
+              },
+              "intro": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-12
+
+### Added
+
+- `/profile.json` now carries `labels`: the section kickers, headings and intros, the hero stat labels, project roles and statuses, and the "present" and "available" words. The GitHub profile README takes all its wording from here, so a copy edit on the site reaches the README on its next daily render.
+
 ## [0.10.0] - 2026-12-12
 
 ### Added
