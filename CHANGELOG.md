@@ -7,6 +7,13 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-12
+
+### Fixed
+
+- Show the Marketmaker.cc logo in white on the dark theme. It is drawn in the text color, which an image renders black, so it disappeared on dark in the footer, the project cards and the Projects rows.
+- Show the Profitmaker.cc logo as its two triangles only (red down, green up), without the black disc and white corners around them.
+
 ## [0.11.0] - 2026-12-12
 
 ### Added

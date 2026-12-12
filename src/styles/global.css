@@ -115,6 +115,20 @@
   color-scheme: dark;
 }
 
+/* The Marketmaker.cc mark is drawn in currentColor, which an <img> renders
+   black; flip it to white on the dark theme wherever a project icon shows. */
+:root[data-theme='dark'] img[src$='/projects/marketmaker.svg'] {
+  filter: invert(1);
+}
+
+/* Avatar tiles paint the panel and its hairline behind the icon, and the
+   filter flips them too: give them the inverse colors, so they come out of
+   the filter as the panel and the hairline again. */
+:root[data-theme='dark'] img[src$='/projects/marketmaker.svg']:is(.pcard__avatar, .project-row__avatar) {
+  background: rgb(from var(--terminal-panel) calc(255 - r) calc(255 - g) calc(255 - b));
+  box-shadow: inset 0 0 0 1px rgb(from var(--terminal-line) calc(255 - r) calc(255 - g) calc(255 - b) / alpha);
+}
+
 /* Theme switch cross-fade: colors only. theme.ts sets the attribute for the
    length of the fade and never under reduced motion. */
 :root[data-theme-switching] *,
