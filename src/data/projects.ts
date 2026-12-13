@@ -57,6 +57,7 @@ export const projects: ProjectGroup[] = [
       { name: 'bingx-leverages', descKey: 'bingx-leverages', tags: ['Python', 'BingX'], url: 'https://github.com/suenot', status: 'active', private: true, years: [2025] },
       { name: 'StockAPIs.com', descKey: 'StockAPIs.com', tags: ['Python', 'QuestDB', 'Parquet', 'Redis'], url: 'https://stockapis.com', status: 'wip', private: true },
       { name: 'Profitmaker.cc', marketmaker: true, descKey: 'Profitmaker.cc', tags: ['TypeScript', 'React', 'Vite'], url: 'https://profitmaker.cc', status: 'wip', years: [2017, 'now'] },
+      { name: 'KeyBook', marketmaker: true, descKey: 'KeyBook', tags: ['Rust', 'Tauri', 'SolidJS', 'age', 'MCP'], url: 'https://keybook.marketmaker.cc', status: 'active', years: [2026] },
       { name: 'Trender', marketmaker: true, descKey: 'Trender', tags: ['Python', 'Zig', 'DuckDB', 'Numba'], url: 'https://trender.marketmaker.cc', status: 'wip', private: true, years: [2026] },
       { name: 'PolyTracker', descKey: 'PolyTracker', tags: ['TypeScript', 'Python'], url: 'https://github.com/suenot', status: 'concept', private: true },
       { name: 'Avellaneda-Stoikov', descKey: 'Avellaneda-Stoikov', tags: ['Python', 'HFT', 'Market Making'], url: 'https://github.com/suenot', status: 'paused', private: true, years: [2025] },

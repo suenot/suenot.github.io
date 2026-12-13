@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-14
+
+### Added
+
+- KeyBook (keybook.marketmaker.cc) in the project list, in Trading and on /algotrading: a password and secrets manager for traders, open source under the Unlicense. Descriptions in all six languages and its logo.
+
 ## [0.11.1] - 2026-12-12
 
 ### Fixed

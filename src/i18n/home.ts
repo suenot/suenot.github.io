@@ -289,6 +289,8 @@ export const home = {
           'VSCode-like desktop editor for AES-256-GCM encrypted file vaults.',
         OpenLastPass:
           'Open-source password manager — Rust/Axum backend, React+TS frontend, Tauri desktop, React Native mobile, Argon2id/AES-256-GCM.',
+        KeyBook:
+          'Password and secrets manager for traders. Encrypted on your Mac with age, 2FA codes built in, and an MCP server that hands a secret to an AI agent only after Touch ID. Open source, public domain.',
         Vasya:
           'The Telegram Client for Deep Focus — minimalist Telegram client (TypeScript + Rust backend).',
         macpurge: 'Developer-focused macOS disk cleaner utility.',
@@ -641,6 +643,8 @@ export const home = {
           'Десктопный редактор уровня VSCode для AES-256-GCM зашифрованных хранилищ файлов.',
         OpenLastPass:
           'Open-source менеджер паролей — Rust/Axum бэкенд, React+TS фронтенд, Tauri-десктоп, React Native мобайл, Argon2id/AES-256-GCM.',
+        KeyBook:
+          'Менеджер паролей и секретов для трейдеров. Шифрование age на вашем Mac, коды 2FA внутри и MCP-сервер, который отдает секрет ИИ-агенту только после Touch ID. Открытый код, общественное достояние.',
         Vasya:
           'The Telegram Client for Deep Focus — минималистичный Telegram-клиент (TypeScript + Rust бэкенд).',
         macpurge:
@@ -987,6 +991,8 @@ export const home = {
           '类 VSCode 的桌面编辑器，用于 AES-256-GCM 加密的文件保险库。',
         OpenLastPass:
           '开源密码管理器 —— Rust/Axum 后端、React+TS 前端、Tauri 桌面、React Native 移动端、Argon2id/AES-256-GCM。',
+        KeyBook:
+          '面向交易员的密码与密钥管理器。数据在你的 Mac 上用 age 加密，内置 2FA 验证码，并提供 MCP 服务器：只有通过 Touch ID 确认，才会把密钥交给 AI 代理。开源，公共领域。',
         Vasya:
           'The Telegram Client for Deep Focus —— 极简 Telegram 客户端（TypeScript + Rust 后端）。',
         macpurge: '面向开发者的 macOS 磁盘清理工具。',
@@ -1330,6 +1336,8 @@ export const home = {
           'AES-256-GCM 암호화된 파일 볼트용 VSCode 스타일 데스크톱 에디터.',
         OpenLastPass:
           '오픈소스 패스워드 매니저 — Rust/Axum 백엔드, React+TS 프런트엔드, Tauri 데스크톱, React Native 모바일, Argon2id/AES-256-GCM.',
+        KeyBook:
+          '트레이더를 위한 비밀번호·시크릿 관리자. Mac에서 age로 암호화하고 2FA 코드를 내장했으며, Touch ID로 확인해야만 AI 에이전트에게 비밀을 넘겨주는 MCP 서버를 제공합니다. 오픈소스, 퍼블릭 도메인.',
         Vasya:
           'The Telegram Client for Deep Focus — 미니멀 Telegram 클라이언트 (TypeScript + Rust 백엔드).',
         macpurge: '개발자를 위한 macOS 디스크 클리너 유틸리티.',
@@ -1673,6 +1681,8 @@ export const home = {
           'AES-256-GCM で暗号化されたファイルボルトのための VSCode ライクなデスクトップエディタ。',
         OpenLastPass:
           'オープンソースのパスワードマネージャ — Rust/Axum バックエンド、React+TS フロントエンド、Tauri デスクトップ、React Native モバイル、Argon2id/AES-256-GCM。',
+        KeyBook:
+          'トレーダー向けのパスワード・シークレット管理アプリ。Mac 上で age により暗号化し、2FA コードを内蔵。Touch ID で確認したときだけ AI エージェントにシークレットを渡す MCP サーバー付き。オープンソース、パブリックドメイン。',
         Vasya:
           'The Telegram Client for Deep Focus — ミニマルな Telegram クライアント（TypeScript + Rust バックエンド）。',
         macpurge: '開発者向け macOS ディスククリーナーユーティリティ。',
@@ -2018,6 +2028,8 @@ export const home = {
           'محرّر سطح مكتب بأسلوب VSCode لخزائن ملفات مشفّرة بـ AES-256-GCM.',
         OpenLastPass:
           'مدير كلمات مرور مفتوح المصدر — backend بـ Rust/Axum، frontend بـ React+TS، سطح مكتب Tauri، موبايل React Native، Argon2id/AES-256-GCM.',
+        KeyBook:
+          'مدير كلمات مرور وأسرار للمتداولين. تشفير age على جهاز Mac، ورموز تحقق بخطوتين مدمجة، وخادم MCP لا يسلّم السر لوكيل الذكاء الاصطناعي إلا بعد تأكيد Touch ID. مفتوح المصدر وفي الملك العام.',
         Vasya:
           'The Telegram Client for Deep Focus — عميل Telegram بسيط (TypeScript + backend بـ Rust).',
         macpurge: 'أداة تنظيف القرص على macOS موجّهة للمطوّرين.',
