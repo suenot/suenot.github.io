@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Ценолов</title>
+  <circle cx="256" cy="256" r="256" fill="#2f4bff"/>
+  <g transform="rotate(8 256 256) translate(256 250) scale(0.84) translate(-256 -274)">
+    <path d="M256 -60 V118" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>
+    <path d="M256 96 L346 190 V352 L300 388 L346 452 H166 L212 388 L166 352 V190 Z" fill="#ffffff" stroke="#ffffff" stroke-width="28" stroke-linejoin="round"/>
+    <circle cx="256" cy="158" r="20" fill="#2f4bff"/>
+    <path d="M256 214 V330" fill="none" stroke="#34d08a" stroke-width="30" stroke-linecap="round"/>
+    <path d="M212 292 L256 336 L300 292" fill="none" stroke="#34d08a" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
