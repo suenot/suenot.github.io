@@ -133,6 +133,7 @@ export const projects: ProjectGroup[] = [
       { name: 'Vasya', descKey: 'Vasya', tags: ['TypeScript', 'Rust', 'Telegram'], url: 'https://github.com/suenot/vasya', status: 'paused', years: [2026] },
       { name: 'macpurge', descKey: 'macpurge', tags: ['TypeScript', 'macOS'], url: 'https://github.com/suenot', status: 'paused', private: true, years: [2026] },
       { name: 'deadline-in-days', descKey: 'deadline-in-days', tags: ['TypeScript'], url: 'https://github.com/suenot/deadline-in-days', status: 'paused', years: [2025] },
+      { name: 'suenot-workspace', descKey: 'suenot-workspace', tags: ['Astro', 'Bun', 'Next.js', 'SQLite'], url: 'https://suenot.com', status: 'active', years: [2026] },
     ],
   },
   {

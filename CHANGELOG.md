@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-17
+
+### Added
+
+- suenot-workspace in the project list (Pet Projects) with a description in all six languages: the personal site, the self-updating GitHub profile README and the private dashboard in one workspace.
+
 ## [0.12.0] - 2026-12-14
 
 ### Added
