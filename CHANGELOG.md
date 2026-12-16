@@ -7,6 +7,16 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-17
+
+### Fixed
+
+- suenot-workspace is a folder of projects, not a project: removed it from the project list and the home page.
+
+### Added
+
+- Cenolov (cenolov.suenot.com), a price tracker for Wildberries, Ozon and Yandex Market, in the project list (Pet Projects) with a description in all six languages. It is not on the home page.
+
 ## [0.14.0] - 2026-12-17
 
 ### Added

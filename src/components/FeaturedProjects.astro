@@ -23,7 +23,7 @@ const prefix = locale === defaultLocale ? '' : `/${locale}`;
       </div>
       <p data-reveal>{p.intro}</p>
     </header>
-    <ProjectCards locale={locale} items={featured} spans={{ 'Marketmaker.cc': 6, 'Cmdop.com': 6, 'suenot-workspace': 12 }} />
+    <ProjectCards locale={locale} items={featured} spans={{ 'Marketmaker.cc': 6, 'Cmdop.com': 6 }} />
     <MoreLink locale={locale} href={`${prefix}/projects/`} label={p.all} count={allProjects.length} note={p.allNote} />
   </div>
 </section>

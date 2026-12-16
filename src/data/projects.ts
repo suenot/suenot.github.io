@@ -134,7 +134,7 @@ export const projects: ProjectGroup[] = [
       { name: 'Vasya', descKey: 'Vasya', tags: ['TypeScript', 'Rust', 'Telegram'], url: 'https://github.com/suenot/vasya', status: 'paused', years: [2026] },
       { name: 'macpurge', descKey: 'macpurge', tags: ['TypeScript', 'macOS'], url: 'https://github.com/suenot', status: 'paused', private: true, years: [2026] },
       { name: 'deadline-in-days', descKey: 'deadline-in-days', tags: ['TypeScript'], url: 'https://github.com/suenot/deadline-in-days', status: 'paused', years: [2025] },
-      { name: 'suenot-workspace', descKey: 'suenot-workspace', tags: ['Astro', 'Bun', 'Next.js', 'SQLite'], url: 'https://suenot.com', status: 'active', years: [2026] },
+      { name: 'Cenolov', descKey: 'Cenolov', tags: ['Bun', 'Hono', 'React', 'Python'], url: 'https://cenolov.suenot.com', status: 'active', years: [2026] },
     ],
   },
   {
@@ -178,7 +178,7 @@ const byName = (name: string): Project => {
 };
 
 /** The home page list, in this order. */
-export const featured: Project[] = ['Marketmaker.cc', 'Cmdop.com', 'Reforms.ai', 'Profitmaker.cc', 'listingapis.com', 'gaia', 'Vasya', 'macpurge', 'suenot-workspace'].map(byName);
+export const featured: Project[] = ['Marketmaker.cc', 'Cmdop.com', 'Reforms.ai', 'Profitmaker.cc', 'listingapis.com', 'gaia', 'Vasya', 'macpurge'].map(byName);
 
 /** /algotrading: everything marketmaker.cc runs, the umbrella site itself first. */
 export const marketmakerProducts: Project[] = allProjects.filter((project) => project.marketmaker);
