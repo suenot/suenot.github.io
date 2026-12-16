@@ -7,6 +7,16 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-17
+
+### Added
+
+- Arch (arch.marketmaker.cc) in the project list (Trading and /algotrading): architecture and roadmap of every project as data, served by API and MCP. Description in all six languages.
+
+### Changed
+
+- suenot-workspace is also on the home page, as a full-width ninth card under the other featured projects.
+
 ## [0.13.0] - 2026-12-17
 
 ### Added

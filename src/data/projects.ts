@@ -85,6 +85,7 @@ export const projects: ProjectGroup[] = [
       { name: 'Visual', marketmaker: true, descKey: 'Visual', tags: ['React Flow', 'FastAPI', 'Next.js'], url: 'https://visual.marketmaker.cc', status: 'active', private: true },
       { name: 'Popularity', marketmaker: true, descKey: 'Popularity', tags: ['Go', 'Next.js', 'Parsers'], url: 'https://popularity.marketmaker.cc', status: 'active', private: true, years: [2026] },
       { name: 'CRM', marketmaker: true, descKey: 'CRM', tags: ['Next.js', 'Postgres', 'Telegram'], url: 'https://crm.marketmaker.cc', status: 'wip', private: true },
+      { name: 'Arch', marketmaker: true, descKey: 'Arch', tags: ['Bun', 'SolidJS', 'Hono', 'MCP'], url: 'https://arch.marketmaker.cc', status: 'active', years: [2026] },
     ],
   },
   {
@@ -177,7 +178,7 @@ const byName = (name: string): Project => {
 };
 
 /** The home page list, in this order. */
-export const featured: Project[] = ['Marketmaker.cc', 'Cmdop.com', 'Reforms.ai', 'Profitmaker.cc', 'listingapis.com', 'gaia', 'Vasya', 'macpurge'].map(byName);
+export const featured: Project[] = ['Marketmaker.cc', 'Cmdop.com', 'Reforms.ai', 'Profitmaker.cc', 'listingapis.com', 'gaia', 'Vasya', 'macpurge', 'suenot-workspace'].map(byName);
 
 /** /algotrading: everything marketmaker.cc runs, the umbrella site itself first. */
 export const marketmakerProducts: Project[] = allProjects.filter((project) => project.marketmaker);

@@ -296,6 +296,7 @@ export const home = {
         macpurge: 'Developer-focused macOS disk cleaner utility.',
         'deadline-in-days': 'Deadline countdown app showing days remaining.',
         'suenot-workspace': 'Personal site, self-updating GitHub profile README and a private dashboard in one workspace.',
+        Arch: 'Architecture and roadmap of every project as data: schemes tied to real lines of code, served by API and MCP for people and agents.',
         'UI for Marketmaker.cc':
           'Reusable open-source trading UI components for order books, portfolios, order forms, analytics, and dark mode.',
         'Portfolio Optimizer':
@@ -654,6 +655,8 @@ export const home = {
           'Приложение-обратный отсчет дедлайнов с количеством оставшихся дней.',
         'suenot-workspace':
           'Личный сайт, самообновляющийся README профиля на GitHub и закрытый дашборд в одном воркспейсе.',
+        Arch:
+          'Архитектура и дорожная карта каждого проекта как данные: схемы привязаны к реальным строкам кода, доступны через API и MCP для людей и агентов.',
         'UI for Marketmaker.cc':
           'Переиспользуемые компоненты интерфейса с открытым исходным кодом: стаканы, портфели, формы заявок, аналитика и темная тема.',
         'Portfolio Optimizer':
@@ -1001,6 +1004,7 @@ export const home = {
         macpurge: '面向开发者的 macOS 磁盘清理工具。',
         'deadline-in-days': '显示剩余天数的截止日期倒计时应用。',
         'suenot-workspace': '个人网站、自动更新的 GitHub 主页 README 和私有仪表盘，集中在一个工作区。',
+        Arch: '每个项目的架构和路线图都以数据形式呈现：方案对应真实代码行，通过 API 和 MCP 供人和智能体使用。',
         'UI for Marketmaker.cc':
           '可复用的开源交易 UI 组件，涵盖订单簿、投资组合、订单表单、分析和深色模式。',
         'Portfolio Optimizer': '提供交互式有效前沿比较和图表的投资组合配置算法。',
@@ -1347,6 +1351,7 @@ export const home = {
         macpurge: '개발자를 위한 macOS 디스크 클리너 유틸리티.',
         'deadline-in-days': '남은 일수를 보여주는 마감일 카운트다운 앱.',
         'suenot-workspace': '개인 사이트, 자동 갱신되는 GitHub 프로필 README, 비공개 대시보드를 한 워크스페이스에 모은 프로젝트.',
+        Arch: '모든 프로젝트의 아키텍처와 로드맵을 데이터로 제공. 도식은 실제 코드 줄에 연결되고 사람과 에이전트가 API와 MCP로 사용.',
         'UI for Marketmaker.cc':
           '주문장, 포트폴리오, 주문 양식, 분석, 다크 모드를 위한 재사용 가능한 오픈소스 트레이딩 UI 컴포넌트.',
         'Portfolio Optimizer': '대화형 효율적 프런티어 비교와 차트를 갖춘 포트폴리오 배분 알고리즘.',
@@ -1693,6 +1698,7 @@ export const home = {
         macpurge: '開発者向け macOS ディスククリーナーユーティリティ。',
         'deadline-in-days': '残日数を表示する締め切りカウントダウンアプリ。',
         'suenot-workspace': '個人サイト、自動更新されるGitHubプロフィールREADME、非公開ダッシュボードを1つのワークスペースにまとめたもの。',
+        Arch: '全プロジェクトのアーキテクチャとロードマップをデータとして提供。図は実際のコード行に紐づき、人もエージェントもAPIとMCPで使える。',
         'UI for Marketmaker.cc':
           '板情報、ポートフォリオ、注文フォーム、分析、ダークモード向けの再利用可能なオープンソース取引 UI コンポーネント。',
         'Portfolio Optimizer': 'インタラクティブな効率的フロンティア比較とチャートを備えたポートフォリオ配分アルゴリズム。',
@@ -2041,6 +2047,7 @@ export const home = {
         macpurge: 'أداة تنظيف القرص على macOS موجّهة للمطوّرين.',
         'deadline-in-days': 'تطبيق عدّ تنازلي للمواعيد النهائية يعرض الأيام المتبقية.',
         'suenot-workspace': 'موقع شخصي وملف README لحساب GitHub يتحدث تلقائيًا ولوحة تحكم خاصة في مساحة عمل واحدة.',
+        Arch: 'بنية كل مشروع وخارطة طريقه كبيانات: مخططات مرتبطة بأسطر الكود الفعلية، متاحة عبر API وMCP للبشر والوكلاء.',
         'UI for Marketmaker.cc':
           'مكوّنات UI مفتوحة المصدر قابلة لإعادة الاستخدام للتداول: دفاتر الأوامر والمحافظ ونماذج الأوامر والتحليلات والوضع الداكن.',
         'Portfolio Optimizer': 'خوارزميات لتوزيع المحافظ مع مقارنة تفاعلية للحدود الكفوءة ورسوم بيانية.',
