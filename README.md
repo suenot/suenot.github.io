@@ -8,7 +8,8 @@ is right to left).
 
 - [Astro](https://astro.build) 5, static output, Tailwind CSS
 - Fonts: Schibsted Grotesk, Inter Tight, JetBrains Mono (Fontsource)
-- One Vercel Node function: `api/contributions.mjs` (GitHub and GitLab activity)
+- One Vercel Node function: `api/contributions.mjs` (collects GitHub and GitLab activity)
+- One Cloudflare Worker: `worker/` (`suenot-activity`, the daily activity snapshot in Workers KV at `/api/activity`)
 - Bun as the package manager and script runner
 
 ## Commands
@@ -18,7 +19,8 @@ bun install
 bun run dev        # local site at http://localhost:4321 (the API is not served)
 bun run build      # static build into dist/
 bun run preview    # serve dist/
-node --test tests/contributions.test.mjs
+bun run test       # API and Worker tests
+bun run deploy:activity   # deploy the Cloudflare Worker (wrangler OAuth login)
 bun run resume     # rebuild the PDF resume
 ```
 
@@ -30,10 +32,11 @@ bun run resume     # rebuild the PDF resume
 
 ## Docs
 
-- [docs/contributions.md](docs/contributions.md): the activity API, its tokens and caching
+- [docs/contributions.md](docs/contributions.md): the activity API, the daily Cloudflare snapshot, tokens and caching
 - [docs/motion.md](docs/motion.md): the motion layer and its rules, including the code activity loading equalizer
 
 ## Deploy
 
-Vercel deploys every push to `master`. The version is in `package.json`; changes
-are listed in [CHANGELOG.md](CHANGELOG.md).
+Vercel deploys every push to `master`. The Worker is deployed by hand with
+`bun run deploy:activity`; it reports the same version at `/api/activity/version`.
+The version is in `package.json`; changes are listed in [CHANGELOG.md](CHANGELOG.md).

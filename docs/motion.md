@@ -53,7 +53,8 @@ Content rendered after load dispatches `hud:enhance` on its root (see
 `Contributions.astro`); new elements in it may then play in place.
 
 Code activity (the last section on the homepage, numbered 08) loads its data
-after the page, which can take tens of seconds on a cold API cache. Until then
+after the page: the daily snapshot answers at once, the live API it falls back
+to can take tens of seconds (docs/contributions.md). Until then
 a skeleton holds the loaded layout (ghost totals, range and update rows, the
 month labels and the twelve-month grid), so nothing jumps when the data lands.
 With motion allowed the grid plays as an equalizer: each week is a frequency

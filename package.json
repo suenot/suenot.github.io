@@ -1,14 +1,16 @@
 {
   "name": "suenot-blog",
   "type": "module",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "resume": "bash scripts/build-resume.sh"
+    "resume": "bash scripts/build-resume.sh",
+    "test": "node --test tests/*.test.mjs",
+    "deploy:activity": "cd worker && bun x wrangler@latest deploy"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.18",

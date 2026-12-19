@@ -359,24 +359,45 @@ const t = getContributions(locale);
     root.dispatchEvent(new CustomEvent('hud:enhance', { bubbles: true }));
   }
 
+  /** Fetches one payload; null when it fails, times out or breaks the contract. */
+  async function fetchPayload(url: string, timeoutMs: number): Promise<Payload | null> {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetch(url, { signal: controller.signal, headers: { Accept: 'application/json' } });
+      const payload: unknown = response.ok || response.status === 503 ? await response.json() : null;
+      return isPayload(payload) ? payload : null;
+    } catch {
+      return null;
+    } finally { window.clearTimeout(timeout); }
+  }
+
+  /** The daily snapshot is trusted for two days; after that the live API decides. */
+  const SNAPSHOT_MAX_AGE_MS = 2 * DAY_MS;
+
+  /**
+   * The daily snapshot from Cloudflare (worker/index.mjs) answers at once. The live Vercel
+   * function collects from GitHub and GitLab and can take tens of seconds on a cold cache,
+   * so it is only the fallback: no snapshot, a broken one or one older than two days.
+   */
+  async function loadPayload(): Promise<Payload | null> {
+    const snapshot = await fetchPayload('/api/activity', 6000);
+    if (snapshot && Date.now() - new Date(snapshot.updatedAt).getTime() < SNAPSHOT_MAX_AGE_MS) return snapshot;
+    return (await fetchPayload('/api/contributions', 55000)) ?? snapshot;
+  }
+
   async function initializeContributions() {
     document.querySelectorAll<HTMLElement>('[data-contributions-root]').forEach(async (root) => {
       if (root.dataset.loaded === 'true') return;
       root.dataset.loaded = 'true';
       const stopSkeleton = prepareSkeleton(root);
-      const controller = new AbortController();
-      const timeout = window.setTimeout(() => controller.abort(), 55000);
-      try {
-        const response = await fetch('/api/contributions', { signal: controller.signal, headers: { Accept: 'application/json' } });
-        const payload: unknown = response.ok || response.status === 503 ? await response.json() : null;
-        if (!isPayload(payload)) throw new Error('Invalid contributions payload');
-        await stopSkeleton();
-        render(root, payload);
-      } catch {
-        await stopSkeleton();
-        const status = root.querySelector<HTMLElement>('[data-contributions-status]');
-        if (status) { status.textContent = root.dataset.unavailable ?? ''; status.removeAttribute('data-loading'); }
-      } finally { window.clearTimeout(timeout); }
+      const payload = await loadPayload();
+      await stopSkeleton();
+      if (payload) {
+        try { render(root, payload); return; } catch { /* falls through to the unavailable state */ }
+      }
+      const status = root.querySelector<HTMLElement>('[data-contributions-status]');
+      if (status) { status.textContent = root.dataset.unavailable ?? ''; status.removeAttribute('data-loading'); }
     });
   }
 

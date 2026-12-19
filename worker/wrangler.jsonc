@@ -1,0 +1,17 @@
+// suenot-activity: daily snapshot of the code activity calendar (see worker/index.mjs, docs/contributions.md).
+// Deploy: cd worker && bun x wrangler@latest deploy (wrangler OAuth login).
+{
+  "name": "suenot-activity",
+  "main": "index.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "www.suenot.com/api/activity*", "zone_name": "suenot.com" },
+    { "pattern": "suenot.com/api/activity*", "zone_name": "suenot.com" }
+  ],
+  "kv_namespaces": [{ "binding": "ACTIVITY", "id": "b6256d0f13fe430aa2b421b286ffef4d" }],
+  // 23:55 UTC: the snapshot holds the day that is ending, nearly complete.
+  "triggers": { "crons": ["55 23 * * *"] },
+  "vars": { "SOURCE_URL": "https://www.suenot.com/api/contributions" },
+  "observability": { "enabled": true }
+}
