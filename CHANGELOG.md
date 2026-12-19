@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-19
+
+### Removed
+
+- Code activity no longer shows the two notes under the calendar (private activity and how GitHub and GitLab count) or the "Daily activity details" table. The calendar, the totals and the hover readout of a day stay.
+
 ## [0.17.0] - 2026-12-19
 
 ### Added
