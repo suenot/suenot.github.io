@@ -7,6 +7,13 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-19
+
+### Added
+
+- Code activity loads at once. A Cloudflare Worker (`worker/`, `suenot-activity`) takes a snapshot of the activity calendar once a day (cron 23:55 UTC) from the Vercel function and keeps it in Workers KV; the page reads it from `/api/activity` in about 0.2 s instead of waiting up to a minute for GitHub and GitLab. The live function remains the fallback when the snapshot is missing, broken or older than two days.
+- `bun run test` runs the API and Worker tests; `bun run deploy:activity` deploys the Worker.
+
 ## [0.15.0] - 2026-12-19
 
 ### Added

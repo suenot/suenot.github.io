@@ -1,10 +1,35 @@
 # Contribution activity
 
-The static homepage loads `/api/contributions`, a native Vercel Node function.
-GitHub and GitLab are queried on the server; the browser receives only dates,
-counts, source status, and the update time. No repository names, commit messages,
-or credentials are returned. The API caches complete results for one hour and
-partial results for one minute. An unavailable source is never displayed as zero.
+The static homepage reads a daily snapshot from `/api/activity` and falls back
+to the live `/api/contributions`.
+
+- `/api/contributions` is a native Vercel Node function. GitHub and GitLab are
+  queried on the server; the browser receives only dates, counts, source status,
+  and the update time. No repository names, commit messages, or credentials are
+  returned. A cold call takes tens of seconds (GitLab events are paged). The
+  function caches complete results for one hour and partial results for one
+  minute. An unavailable source is never displayed as zero.
+- `/api/activity` is the Cloudflare Worker `suenot-activity` (`worker/`), on the
+  routes `www.suenot.com/api/activity*` and `suenot.com/api/activity*` of the
+  suenot.com zone. Its cron (`55 23 * * *`, UTC) calls the Vercel function once a
+  day and stores the JSON in Workers KV (namespace `suenot-activity`, key
+  `contributions`); a partial payload never replaces a complete snapshot younger
+  than three days, and a failed call keeps the old one. Visitors get the snapshot
+  in about 0.2 s with `Cache-Control: public, max-age=300`; 503 before the first
+  snapshot. `/api/activity/version` reports the version.
+- The page (`src/components/Contributions.astro`) takes the snapshot when it is
+  valid and younger than two days, otherwise the live function; when that fails
+  too it shows the older snapshot, and only with neither it says the activity is
+  unavailable.
+
+Collection stays on Vercel because the Workers Free plan allows 50 subrequests
+and 10 ms CPU per run. Cloudflare budget: one Worker request and one KV read per
+home page visit (browser cache 5 minutes), one cron run and one KV write a day.
+
+Worker deploy: `bun run deploy:activity` (wrangler OAuth login). To seed or
+replace the snapshot by hand, save a payload from `/api/contributions` and run
+`bun x wrangler@latest kv key put contributions --path <file> --binding ACTIVITY --remote`
+in `worker/`.
 
 Production environment variables (encrypted in the Vercel project):
 
@@ -35,7 +60,7 @@ Source totals stay separate. The combined daily grid adds their counts and does
 not deduplicate work mirrored between platforms. API figures can differ from a
 profile screenshot; no screenshot numbers or estimated private counts are used.
 
-Verification: `node --test tests/contributions.test.mjs` and `bun run build`.
+Verification: `bun run test` (API and Worker tests) and `bun run build`.
 Use Vercel development/preview with credentials to exercise the function;
 `astro dev` alone only serves the static site. The primary deployment is Vercel
 (push to `master`); GitHub Pages does not run the server function.
