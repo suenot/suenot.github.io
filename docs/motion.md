@@ -12,8 +12,10 @@ are scanned, numbers settle, the calendar is drawn. It never hides content.
   allowed. Anything already painted is never re-hidden. An element skipped by
   an anchor jump or scrolled into from above is shown at once.
 - Transform and opacity only. Ease-out for entrances, ease-in-out for travel,
-  200-900 ms per element, every animation plays once. The only loop is the
-  loading cursor of the activity calendar.
+  200-900 ms per element, every animation plays once. The only loops belong
+  to the loading state of the activity calendar: the status cursor and the
+  equalizer (see Code activity). The equalizer switches cell colors in steps,
+  like LEDs; it does not tween them.
 - No layout shift: counters reserve their final width, the readout has fixed
   columns, overlays are absolutely positioned.
 - RTL: horizontal movement uses `dirSign()` in scripts and `--dir` in CSS, so
@@ -50,7 +52,20 @@ are scanned, numbers settle, the calendar is drawn. It never hides content.
 Content rendered after load dispatches `hud:enhance` on its root (see
 `Contributions.astro`); new elements in it may then play in place.
 
-Code activity (the last section on the homepage, numbered 08): source rows
+Code activity (the last section on the homepage, numbered 08) loads its data
+after the page, which can take tens of seconds on a cold API cache. Until then
+a skeleton holds the loaded layout (ghost totals, range and update rows, the
+month labels and the twelve-month grid), so nothing jumps when the data lands.
+With motion allowed the grid plays as an equalizer: each week is a frequency
+band and its days light from Saturday up at 118 BPM, a kick on the oldest
+weeks, a snare in the middle, hi-hats on the recent weeks and a melody
+drifting across, with a quiet peak-hold dot above each bar. The loop runs at
+most 30 frames a second and sleeps while the grid is offscreen. When the data
+arrives the music fades out, the bars fall (at most 700 ms) and the real
+calendar draws. Under reduced motion the skeleton grid stays still; with
+JavaScript off it is hidden.
+
+Then source rows
 enter in sequence and available totals count up; an unavailable source shows
 its label instead of a number. The calendar draws week by week behind a
 playhead that crosses it once (right to left in Arabic). Hovering a day locks

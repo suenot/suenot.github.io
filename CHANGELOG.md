@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-19
+
+### Added
+
+- Code activity has a loading state. While the activity data loads (up to tens of seconds when the API cache is cold), the section shows the calendar's own layout: the twelve-month grid with month labels and placeholders for the totals, range and update time. The grid plays like a music equalizer in the calendar greens, then the music stops and the real calendar draws in the same place, so the page does not jump. Under reduced motion the grid stays still.
+
 ## [0.14.2] - 2026-12-17
 
 ### Fixed
