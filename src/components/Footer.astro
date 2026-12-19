@@ -5,6 +5,7 @@ import { defaultLocale, locales, localeNames, type Locale } from '../i18n/config
 import { useTranslations } from '../i18n/ui';
 import { localeUrl } from '../i18n/utils';
 import { featured, iconOf, monogram, hueOf } from '../data/projects';
+import { version } from '../../package.json';
 
 interface Props {
   locale?: Locale;
@@ -137,7 +138,7 @@ const external = (href: string) => href.startsWith('http')
     </div>
 
     <div class="footer-strip">
-      <span>© {year} Eugen Soloviov</span>
+      <span>© {year} Eugen Soloviov <a class="footer-version" href="https://github.com/suenot/suenot.github.io/blob/master/CHANGELOG.md" title="Changelog">v{version}</a></span>
       <span>{t('footer.tagline')}</span>
       <button type="button" id="footer-top">{t('footer.scroll_top')} ↑</button>
     </div>
@@ -353,6 +354,11 @@ const external = (href: string) => href.startsWith('http')
   }
 
   .footer-strip button:hover { color: var(--terminal-accent); }
+
+  /* Build version, from package.json; links to the changelog. */
+  .footer-version { margin-inline-start: .75em; color: var(--terminal-muted); text-transform: none; text-decoration: none; font-variant-numeric: tabular-nums; }
+  .footer-version:hover { color: var(--terminal-accent); }
+  .footer-version:focus-visible { outline: 2px solid var(--terminal-accent); outline-offset: 3px; }
 
   @media (max-width: 64rem) {
     .footer-col { grid-column: span 4; }

@@ -39,4 +39,4 @@ bun run resume     # rebuild the PDF resume
 
 Vercel deploys every push to `master`. The Worker is deployed by hand with
 `bun run deploy:activity`; it reports the same version at `/api/activity/version`.
-The version is in `package.json`; changes are listed in [CHANGELOG.md](CHANGELOG.md).
+The version is in `package.json`; the footer shows it and links to [CHANGELOG.md](CHANGELOG.md).

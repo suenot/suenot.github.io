@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-19
+
+### Added
+
+- The footer shows the site version (from `package.json`), linked to this changelog, so a screenshot maps to a release.
+
 ## [0.16.0] - 2026-12-19
 
 ### Added
