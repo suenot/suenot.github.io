@@ -19,9 +19,28 @@ const t = getContributions(locale);
     <div class="contributions__body">
       <p class="contributions__status" aria-live="polite" data-contributions-status data-loading>{t.loading}</p>
       <noscript>
-        <style is:inline>[data-contributions-status][data-loading] { display: none; }</style>
+        <style is:inline>[data-contributions-status][data-loading], [data-contributions-skeleton] { display: none; }</style>
         <p class="contributions__status">{t.unavailable}</p>
       </noscript>
+      {/* Loading state: the same layout as the loaded calendar, so nothing jumps when data lands.
+          With motion allowed the weeks play as an equalizer until the data arrives. */}
+      <div class="contributions__skeleton" aria-hidden="true" data-contributions-skeleton>
+        <dl class="contributions__sources">
+          <dt>GitHub</dt><dd><span class="contributions__ghost"></span></dd>
+          <dt>GitLab</dt><dd><span class="contributions__ghost"></span></dd>
+        </dl>
+        <dl class="contributions__meta">
+          <dt>{t.range}</dt><dd><span class="contributions__ghost"></span></dd>
+          <dt>{t.updated}</dt><dd><span class="contributions__ghost"></span></dd>
+        </dl>
+        <div class="contributions__calendar">
+          <p class="contributions__caption">{t.combined}</p>
+          <div class="contributions__months" data-skeleton-months style="--weeks: 53"></div>
+          <div class="contributions__grid contributions__grid--skeleton" data-skeleton-grid style="--weeks: 53">
+            {Array.from({ length: 53 * 7 }, () => <span class="contributions__cell" />)}
+          </div>
+        </div>
+      </div>
       <dl class="contributions__sources" data-contributions-sources></dl>
       <dl class="contributions__meta" data-contributions-meta hidden></dl>
       <figure class="contributions__calendar" data-contributions-calendar hidden>
@@ -42,6 +61,8 @@ const t = getContributions(locale);
 </section>
 
 <script>
+  import { motionAllowed } from '../scripts/motion-tokens';
+
   type Day = { date: string; count: number };
   type Source = { id: 'github' | 'gitlab'; label: string; total: number; days: Day[]; status: 'ok' | 'unavailable' };
   type Payload = { from: string; to: string; updatedAt: string; sources: Source[] };
@@ -91,6 +112,165 @@ const t = getContributions(locale);
     return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat(document.documentElement.lang || undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
   }
 
+  const DAY_MS = 86400000;
+
+  /** Calendar columns: weeks start on Sunday, the first one may begin before `from`. */
+  function calendarFrame(from: Date, to: Date) {
+    const start = new Date(from); start.setUTCDate(start.getUTCDate() - start.getUTCDay());
+    const weeks = Math.ceil((to.getTime() - start.getTime() + DAY_MS) / (7 * DAY_MS));
+    return { start, weeks };
+  }
+
+  function renderMonths(months: HTMLElement, from: Date, to: Date, start: Date, weeks: number) {
+    months.replaceChildren();
+    months.style.setProperty('--weeks', String(weeks));
+    const monthFormatter = new Intl.DateTimeFormat(document.documentElement.lang || undefined, { month: 'short', timeZone: 'UTC' });
+    let monthIndex = 0;
+    for (let week = 0; week < weeks; week += 1) {
+      const weekStart = new Date(start); weekStart.setUTCDate(start.getUTCDate() + week * 7);
+      const firstOfMonth = week === 0 ? from : Array.from({ length: 7 }, (_, offset) => {
+        const candidate = new Date(weekStart); candidate.setUTCDate(weekStart.getUTCDate() + offset); return candidate;
+      }).find((candidate) => candidate >= from && candidate <= to && candidate.getUTCDate() === 1);
+      if (!firstOfMonth) continue;
+      const label = document.createElement('span');
+      label.className = 'contributions__month';
+      if (monthIndex % 3 === 0) label.classList.add('contributions__month--mobile');
+      label.style.gridColumn = String(week + 1);
+      label.textContent = monthFormatter.format(firstOfMonth);
+      months.append(label); monthIndex += 1;
+    }
+  }
+
+  /* Loading equalizer. Each week is a frequency band and its days are the LEDs
+     of one bar, lit from Saturday up: a kick on the low weeks, a snare in the
+     middle, hi-hats on the recent weeks, a melody drifting across. Colors are
+     the calendar's own levels, so the loading state already reads as the
+     calendar. Cells switch level discretely, like LEDs; nothing tweens. */
+  const ROWS = 7;
+  const BPM = 118;
+  const FRAME_MS = 1000 / 30;
+  /** Level of a lit LED by its height from the bottom (1-7): dim at the floor, brightest at the top. */
+  const LED_LEVEL = [0, 2, 2, 3, 3, 4, 4, 4];
+  /** The falling peak-hold dot above a bar stays quieter than the bar itself. */
+  const CAP_LEVEL = 1;
+
+  function startEqualizer(skeleton: HTMLElement, cells: HTMLElement[], weeks: number): () => Promise<void> {
+    const height = new Float32Array(weeks);
+    const peak = new Float32Array(weeks);
+    const hold = new Float32Array(weeks);
+    const shown = new Int8Array(cells.length).fill(-1);
+    const origin = performance.now();
+    let gain = 0;
+    let target = 1;
+    let last = 0;
+    let raf = 0;
+    let visible = true;
+    let finish: (() => void) | null = null;
+    const noise = (band: number, step: number) => { const s = Math.sin(band * 127.1 + step * 311.7) * 43758.5453; return s - Math.floor(s); };
+    const bump = (x: number, centre: number, width: number) => Math.exp(-((x - centre) ** 2) / (2 * width * width));
+    const schedule = () => { if (!raf && visible) raf = requestAnimationFrame(frame); };
+
+    function frame(now: number) {
+      raf = 0;
+      if (!skeleton.isConnected) { finish?.(); return; }
+      if (last && now - last < FRAME_MS) { schedule(); return; }
+      const dt = last ? Math.min(0.1, (now - last) / 1000) : FRAME_MS / 1000;
+      last = now;
+      gain += (target - gain) * Math.min(1, dt * (target > gain ? 2.4 : 7));
+      const t = (now - origin) / 1000;
+      const beat = (t * BPM) / 60;
+      const phase = beat % 1;
+      const kick = Math.exp(-phase * 5.5);
+      const snare = Math.floor(beat) % 2 === 1 ? Math.exp(-phase * 7) : 0;
+      const hat = Math.exp(-((beat * 2) % 1) * 12);
+      const step = Math.floor(beat * 4);
+      const downbeat = Math.floor(beat) % 4 === 0;
+      const melodyAt = 0.45 + 0.3 * Math.sin(t * 0.83);
+      const melody = 0.55 + 0.45 * Math.sin(t * 6.1);
+      const fall = finish ? 22 : 13;
+      let silent = true;
+      for (let band = 0; band < weeks; band += 1) {
+        const x = weeks > 1 ? band / (weeks - 1) : 0;
+        // Neighbouring bands never match: a per-band jitter re-rolled every sixteenth note.
+        const energy = (0.12 + 0.14 * (1 - x)
+          + kick * (downbeat ? 0.8 : 0.62) * bump(x, 0.1, 0.12)
+          + snare * 0.62 * bump(x, 0.45, 0.15)
+          + hat * 0.5 * bump(x, 0.85, 0.12)
+          + 0.42 * melody * bump(x, melodyAt, 0.06))
+          * (0.55 + 0.9 * noise(band, step));
+        const goal = Math.max(0, Math.min(ROWS, energy * gain * ROWS));
+        height[band] = goal > height[band] ? goal : Math.max(goal, height[band] - fall * dt);
+        if (height[band] >= peak[band]) { peak[band] = height[band]; hold[band] = finish ? 0 : 0.4; }
+        else if (hold[band] > 0) hold[band] -= dt;
+        else peak[band] = Math.max(0, peak[band] - (finish ? 14 : 5) * dt);
+        if (height[band] > 0.05 || peak[band] > 0.05) silent = false;
+        const bar = Math.round(height[band]);
+        const cap = Math.ceil(peak[band] - 0.15);
+        for (let row = 0; row < ROWS; row += 1) {
+          const index = band * ROWS + row;
+          const cell = cells[index];
+          if (!cell || cell.dataset.outside !== undefined) continue;
+          const led = ROWS - row;
+          const value = led <= bar ? LED_LEVEL[led] : led === cap ? CAP_LEVEL : 0;
+          if (shown[index] === value) continue;
+          shown[index] = value;
+          cell.dataset.level = String(value);
+        }
+      }
+      if (finish && silent) { finish(); return; }
+      schedule();
+    }
+
+    // Offscreen or in a background tab the loop sleeps.
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) { last = 0; schedule(); }
+    });
+    io.observe(skeleton);
+    schedule();
+
+    // Data arrived: the music fades out and the bars fall before the calendar draws.
+    return () => new Promise<void>((resolve) => {
+      let done = false;
+      finish = () => {
+        if (done) return;
+        done = true;
+        io.disconnect();
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+        resolve();
+      };
+      if (!visible || document.hidden || performance.now() - origin < 400) { finish(); return; }
+      target = 0;
+      window.setTimeout(() => finish?.(), 700);
+      schedule();
+    });
+  }
+
+  /** Draws the loading calendar for the last twelve months; resolves the stop function. */
+  function prepareSkeleton(root: HTMLElement): () => Promise<void> {
+    const skeleton = root.querySelector<HTMLElement>('[data-contributions-skeleton]');
+    if (!skeleton) return async () => undefined;
+    const grid = skeleton.querySelector<HTMLElement>('[data-skeleton-grid]')!;
+    const months = skeleton.querySelector<HTMLElement>('[data-skeleton-months]')!;
+    const to = new Date(); to.setUTCHours(0, 0, 0, 0);
+    const from = new Date(to); from.setUTCDate(from.getUTCDate() - 364);
+    const { start, weeks } = calendarFrame(from, to);
+    renderMonths(months, from, to, start, weeks);
+    grid.style.setProperty('--weeks', String(weeks));
+    const cells: HTMLElement[] = [];
+    for (let index = 0; index < weeks * 7; index += 1) {
+      const day = new Date(start); day.setUTCDate(start.getUTCDate() + index);
+      const cell = document.createElement('span');
+      cell.className = 'contributions__cell';
+      if (day < from || day > to) { cell.classList.add('contributions__cell--outside'); cell.dataset.outside = ''; }
+      cells.push(cell);
+    }
+    grid.replaceChildren(...cells);
+    const stop = motionAllowed() ? startEqualizer(skeleton, cells, weeks) : async () => undefined;
+    return async () => { await stop(); skeleton.remove(); };
+  }
+
   function render(root: HTMLElement, payload: Payload) {
     const status = root.querySelector<HTMLElement>('[data-contributions-status]')!;
     const sourcesList = root.querySelector<HTMLElement>('[data-contributions-sources]')!;
@@ -130,28 +310,11 @@ const t = getContributions(locale);
     const from = parseDay(payload.from);
     const to = parseDay(payload.to);
     if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()) || to < from || (to.getTime() - from.getTime()) / 86400000 > 370) { status.textContent = texts.unavailable ?? ''; return; }
-    const start = new Date(from); start.setUTCDate(start.getUTCDate() - start.getUTCDay());
-    const weeks = Math.ceil((to.getTime() - start.getTime() + 86400000) / (7 * 86400000));
+    const { start, weeks } = calendarFrame(from, to);
     const maximum = Math.max(...counts.values(), 1);
     grid.replaceChildren();
-    months.replaceChildren();
     grid.style.setProperty('--weeks', String(weeks));
-    months.style.setProperty('--weeks', String(weeks));
-    const monthFormatter = new Intl.DateTimeFormat(document.documentElement.lang || undefined, { month: 'short', timeZone: 'UTC' });
-    let monthIndex = 0;
-    for (let week = 0; week < weeks; week += 1) {
-      const weekStart = new Date(start); weekStart.setUTCDate(start.getUTCDate() + week * 7);
-      const firstOfMonth = week === 0 ? from : Array.from({ length: 7 }, (_, offset) => {
-        const candidate = new Date(weekStart); candidate.setUTCDate(weekStart.getUTCDate() + offset); return candidate;
-      }).find((candidate) => candidate >= from && candidate <= to && candidate.getUTCDate() === 1);
-      if (!firstOfMonth) continue;
-      const label = document.createElement('span');
-      label.className = 'contributions__month';
-      if (monthIndex % 3 === 0) label.classList.add('contributions__month--mobile');
-      label.style.gridColumn = String(week + 1);
-      label.textContent = monthFormatter.format(firstOfMonth);
-      months.append(label); monthIndex += 1;
-    }
+    renderMonths(months, from, to, start, weeks);
     for (let index = 0; index < weeks * 7; index += 1) {
       const day = new Date(start); day.setUTCDate(start.getUTCDate() + index);
       const iso = day.toISOString().slice(0, 10);
@@ -200,14 +363,17 @@ const t = getContributions(locale);
     document.querySelectorAll<HTMLElement>('[data-contributions-root]').forEach(async (root) => {
       if (root.dataset.loaded === 'true') return;
       root.dataset.loaded = 'true';
+      const stopSkeleton = prepareSkeleton(root);
       const controller = new AbortController();
       const timeout = window.setTimeout(() => controller.abort(), 55000);
       try {
         const response = await fetch('/api/contributions', { signal: controller.signal, headers: { Accept: 'application/json' } });
         const payload: unknown = response.ok || response.status === 503 ? await response.json() : null;
         if (!isPayload(payload)) throw new Error('Invalid contributions payload');
+        await stopSkeleton();
         render(root, payload);
       } catch {
+        await stopSkeleton();
         const status = root.querySelector<HTMLElement>('[data-contributions-status]');
         if (status) { status.textContent = root.dataset.unavailable ?? ''; status.removeAttribute('data-loading'); }
       } finally { window.clearTimeout(timeout); }
@@ -230,13 +396,21 @@ const t = getContributions(locale);
   .contributions__body { min-width: 0; }.contributions__status { min-block-size: 1.5rem; color: var(--terminal-accent); font: .75rem/1.5 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
   .contributions__sources, .contributions__meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem 1rem; margin-block-start: 1rem; font: .75rem/1.45 var(--font-mono); }.contributions__sources { display: flex; flex-wrap: wrap; gap: .25rem 3rem; max-inline-size: none; }.contributions__sources :global(div) { display: grid; gap: .25rem; }.contributions__sources :global(dt), .contributions__meta :global(dt) { color: var(--terminal-muted, #747a75); text-transform: uppercase; font-family: var(--font-mono); }.contributions__sources :global(dd) { min-width: 0; margin: 0; color: var(--terminal-ink); font-family: var(--font-sans); font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 800; letter-spacing: -.04em; line-height: 1.05; font-variant-numeric: tabular-nums; }.contributions__meta :global(dd) { margin: 0; color: var(--terminal-fg, #e7e9e3); overflow-wrap: anywhere; text-align: end; }
   .contributions__meta { margin-block-start: 2rem; padding-block-start: 1rem; border-block-start: 1px solid var(--terminal-line, #303431); }.contributions__calendar { margin: 2rem 0 0; }.contributions__calendar figcaption, .contributions__note, .contributions__details { color: var(--terminal-muted, #969b97); font: .75rem/1.55 var(--font-mono); }.contributions__calendar figcaption { display: flex; justify-content: space-between; gap: 1rem; }.contributions__cursor { color: var(--terminal-fg, #e7e9e3); font-variant-numeric: tabular-nums slashed-zero; white-space: nowrap; }.contributions__months { display: grid; grid-template-columns: repeat(var(--weeks), minmax(0, 1fr)); gap: clamp(.12rem, .25vw, .22rem); min-block-size: 1rem; margin-block-start: .75rem; overflow: hidden; color: var(--terminal-muted, #747a75); font: .75rem/1 var(--font-mono); text-transform: uppercase; white-space: nowrap; }.contributions__months :global(.contributions__month) { overflow: visible; }.contributions__grid { position: relative; display: grid; grid-template-columns: repeat(var(--weeks), minmax(0, 1fr)); grid-template-rows: repeat(7, auto); grid-auto-flow: column; gap: clamp(.12rem, .25vw, .22rem); margin-block-start: .25rem; overflow: hidden; }.contributions__grid :global(.contributions__cell) { min-inline-size: 0; aspect-ratio: 1; background: var(--cal-0); }.contributions__grid :global(.contributions__cell--outside) { background: transparent; }.contributions__grid :global(.contributions__cell--level-1) { background: var(--cal-1); }.contributions__grid :global(.contributions__cell--level-2) { background: var(--cal-2); }.contributions__grid :global(.contributions__cell--level-3) { background: var(--cal-3); }.contributions__grid :global(.contributions__cell--level-4) { background: var(--cal-4); }
+  /* Loading skeleton: ghost values in the empty-day color, the grid plays as an equalizer. */
+  .contributions__skeleton .contributions__caption { margin: 0; color: var(--terminal-muted, #969b97); font: .75rem/1.55 var(--font-mono); }
+  .contributions__ghost { display: inline-block; inline-size: 5.5ch; block-size: .72em; vertical-align: baseline; background: var(--cal-0); }
+  .contributions__meta .contributions__ghost { inline-size: 14ch; block-size: .85em; vertical-align: middle; }
+  .contributions__grid--skeleton :global(.contributions__cell[data-level='1']) { background: var(--cal-1); }
+  .contributions__grid--skeleton :global(.contributions__cell[data-level='2']) { background: var(--cal-2); }
+  .contributions__grid--skeleton :global(.contributions__cell[data-level='3']) { background: var(--cal-3); }
+  .contributions__grid--skeleton :global(.contributions__cell[data-level='4']) { background: var(--cal-4); }
   .contributions__note { margin: 1rem 0 0; max-inline-size: 68ch; }.contributions__details { margin-block-start: 1.5rem; }.contributions__details summary { cursor: pointer; color: var(--terminal-fg, #e7e9e3); }.contributions__table-wrap { max-block-size: 18rem; margin-block-start: .75rem; overflow: auto; border: 1px solid var(--terminal-line, #303431); } .contributions table { inline-size: 100%; border-collapse: collapse; } .contributions__table-wrap :global(th), .contributions__table-wrap :global(td) { padding: .55rem .7rem; border-block-end: 1px solid var(--terminal-line, #303431); text-align: start; } .contributions__table-wrap :global(th:last-child), .contributions__table-wrap :global(td:last-child) { text-align: end; }
   @media (prefers-reduced-motion: no-preference) { .contributions__status[data-loading]::after { content: "_"; margin-inline-start: .35em; animation: contributions-cursor 1s steps(1, end) infinite; } }
   @keyframes contributions-cursor { 50% { opacity: 0; } }
   /* Day cells: a restrained lock-on under the pointer; the caption reads the day. */
   @media (hover: hover) and (pointer: fine) {
-    .contributions__grid :global(.contributions__cell:not(.contributions__cell--outside)) { transition: transform 140ms var(--ease-out); }
-    .contributions__grid :global(.contributions__cell:not(.contributions__cell--outside):hover) { z-index: 1; outline: 1px solid var(--terminal-accent); outline-offset: 1px; transform: scale(1.3); }
+    .contributions__grid:not(.contributions__grid--skeleton) :global(.contributions__cell:not(.contributions__cell--outside)) { transition: transform 140ms var(--ease-out); }
+    .contributions__grid:not(.contributions__grid--skeleton) :global(.contributions__cell:not(.contributions__cell--outside):hover) { z-index: 1; outline: 1px solid var(--terminal-accent); outline-offset: 1px; transform: scale(1.3); }
   }
   @media (max-width: 760px) { .contributions__months :global(.contributions__month:not(.contributions__month--mobile)) { display: none; }.contributions__grid { grid-template-columns: repeat(var(--weeks), minmax(0, 1fr)); grid-template-rows: repeat(7, auto); gap: .1rem; }.contributions__sources, .contributions__meta { grid-template-columns: minmax(0, 1fr) auto; } }
 </style>
