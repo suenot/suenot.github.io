@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.18.2] - 2026-12-24
+
+### Fixed
+
+- One failed GitLab page no longer drops GitLab from code activity: a timeout or a server error is retried up to three times. The reason of a failed source is written to the function log.
+
 ## [0.18.1] - 2026-12-24
 
 ### Fixed
