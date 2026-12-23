@@ -14,8 +14,23 @@ export function dateWindow(now = new Date()) {
 async function json(url, options) {
   const signal = AbortSignal.any([AbortSignal.timeout(15_000), ...(options.signal ? [options.signal] : [])]);
   const response = await fetch(url, { ...options, signal, redirect: 'error' });
-  if (!response.ok) throw new Error('Contribution provider unavailable');
+  if (!response.ok) throw Object.assign(new Error(`Contribution provider unavailable (HTTP ${response.status})`), { status: response.status });
   return { data: await response.json(), headers: response.headers };
+}
+
+/**
+ * Tries a request up to three times: one failed page must not lose the whole year.
+ * A refusal (4xx: bad token, rate limit) is final; asking again only spends the limit.
+ */
+async function retried(url, options) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await json(url, options);
+    } catch (error) {
+      if (attempt === 3 || (error.status >= 400 && error.status < 500) || options.signal?.aborted) throw error;
+      await new Promise((resolve) => setTimeout(resolve, attempt * 500));
+    }
+  }
 }
 
 export function calendar(window, counts) {
@@ -68,13 +83,13 @@ export async function gitlab(window, token, origin = GITLAB_ORIGIN) {
   if (base.protocol !== 'https:' || base.username || base.password || base.pathname !== '/') throw new Error('Invalid GitLab origin');
   const headers = { Authorization: `Bearer ${token}` };
   const signal = AbortSignal.timeout(40_000);
-  const { data: user } = await json(`${base.origin}/api/v4/user`, { headers, signal });
+  const { data: user } = await retried(`${base.origin}/api/v4/user`, { headers, signal });
   if (user.username !== 'suenot' || !Number.isSafeInteger(user.id)) throw new Error('Unexpected GitLab account');
   const counts = new Map();
   const seen = new Set();
   const after = new Date(Date.parse(window.from) - DAY).toISOString().slice(0, 10);
   const before = new Date(Date.parse(window.to) + DAY).toISOString().slice(0, 10);
-  const fetchPage = (page) => json(`${base.origin}/api/v4/users/${user.id}/events?after=${after}&before=${before}&per_page=100&page=${page}&sort=asc`, { headers, signal });
+  const fetchPage = (page) => retried(`${base.origin}/api/v4/users/${user.id}/events?after=${after}&before=${before}&per_page=100&page=${page}&sort=asc`, { headers, signal });
   for (let first = 1; first <= 200; first += GITLAB_PAGES_AT_ONCE) {
     // Pages past the end come back empty; the loop below returns before reading them.
     const batch = await Promise.all(Array.from({ length: GITLAB_PAGES_AT_ONCE }, (_, index) => fetchPage(first + index)));
@@ -108,6 +123,10 @@ export async function collect(now = new Date()) {
     github(window, process.env.CONTRIBUTIONS_GITHUB_TOKEN),
     gitlab(window, process.env.CONTRIBUTIONS_GITLAB_TOKEN, process.env.CONTRIBUTIONS_GITLAB_URL),
   ]);
+  // The reason goes to the function log only; visitors see just "unavailable".
+  results.forEach((result, index) => {
+    if (result.status === 'rejected') console.error(`contributions: ${index === 0 ? 'github' : 'gitlab'} failed: ${result.reason?.message}`);
+  });
   const sources = results.map((result, index) => ({
     id: index === 0 ? 'github' : 'gitlab',
     label: index === 0 ? 'GitHub' : gitlabLabel,

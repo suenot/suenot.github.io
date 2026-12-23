@@ -75,3 +75,18 @@ test('GitLab pages are fetched in parallel batches and all of them are counted',
     assert.equal(peak, 8);
   } finally { mock.restoreAll(); }
 });
+
+test('a GitLab page that fails once is asked again', async () => {
+  const window = dateWindow(new Date('2026-09-18T12:00:00Z'));
+  let failures = 0;
+  mock.method(globalThis, 'fetch', async (url) => {
+    if (String(url).endsWith('/user')) return Response.json({ id: 3, username: 'suenot' });
+    const page = Number(new URL(url).searchParams.get('page'));
+    if (page === 2 && failures++ === 0) return new Response('', { status: 502 });
+    const events = page > 2 ? [] : [{ id: page, author_id: 3, created_at: `${window.from}T05:00:00Z` }];
+    return Response.json(events, { headers: { 'x-next-page': page < 2 ? '2' : '' } });
+  });
+  try {
+    assert.equal((await gitlab(window, 'test-token')).total, 2);
+  } finally { mock.restoreAll(); }
+});
