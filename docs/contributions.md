@@ -6,7 +6,8 @@ to the live `/api/contributions`.
 - `/api/contributions` is a native Vercel Node function. GitHub and GitLab are
   queried on the server; the browser receives only dates, counts, source status,
   and the update time. No repository names, commit messages, or credentials are
-  returned. A cold call takes tens of seconds (GitLab events are paged). The
+  returned. A cold call takes about ten seconds: a year of GitLab events is over
+  50 pages, read eight at a time under a 40 s limit. The
   function caches complete results for one hour and partial results for one
   minute. An unavailable source is never displayed as zero.
 - `/api/activity` is the Cloudflare Worker `suenot-activity` (`worker/`), on the

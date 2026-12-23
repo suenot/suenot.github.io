@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.18.1] - 2026-12-24
+
+### Fixed
+
+- Code activity includes GitLab again. A year of GitLab events grew past 50 pages, and reading them one by one ran into the 40 s limit, so GitLab was reported as unavailable. Pages are now read eight at a time: about 8 s for the whole year.
+
 ## [0.18.0] - 2026-12-19
 
 ### Removed
