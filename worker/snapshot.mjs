@@ -2,7 +2,7 @@
  * Snapshot logic of suenot-activity (entry: worker/index.mjs): the daily snapshot of the code activity calendar, served from Cloudflare.
  *
  * Once a day the cron calls the Vercel function /api/contributions (which collects GitHub and
- * GitLab activity; that takes up to a minute and too many subrequests for the Workers Free
+ * GitLab activity; that takes about ten seconds and too many subrequests for the Workers Free
  * plan) and stores its JSON in Workers KV. Visitors read the snapshot at /api/activity, so
  * no visit waits for GitHub or GitLab. The page falls back to the live function when the
  * snapshot is missing, invalid or older than two days.

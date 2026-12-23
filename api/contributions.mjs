@@ -1,6 +1,8 @@
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
 const GITLAB_ORIGIN = 'https://gitlab.com';
+/** One page takes 1-2 s and a year is over 50 pages: one by one they do not fit in the time limit. */
+const GITLAB_PAGES_AT_ONCE = 8;
 
 export function dateWindow(now = new Date()) {
   const end = new Date(now);
@@ -72,22 +74,25 @@ export async function gitlab(window, token, origin = GITLAB_ORIGIN) {
   const seen = new Set();
   const after = new Date(Date.parse(window.from) - DAY).toISOString().slice(0, 10);
   const before = new Date(Date.parse(window.to) + DAY).toISOString().slice(0, 10);
-  for (let page = 1; page <= 200; page++) {
-    const url = `${base.origin}/api/v4/users/${user.id}/events?after=${after}&before=${before}&per_page=100&page=${page}&sort=asc`;
-    const { data: events, headers: responseHeaders } = await json(url, { headers, signal });
-    if (!Array.isArray(events)) throw new Error('Invalid GitLab events');
-    for (const event of events) {
-      if (!Number.isSafeInteger(event.id) || !Number.isFinite(Date.parse(event.created_at))) throw new Error('Invalid GitLab event');
-      if (event.author_id !== user.id || seen.has(event.id)) continue;
-      seen.add(event.id);
-      const date = new Date(event.created_at).toISOString().slice(0, 10);
-      if (date >= window.from && date <= window.to && Date.parse(event.created_at) <= Date.parse(window.until)) {
-        counts.set(date, (counts.get(date) ?? 0) + 1);
+  const fetchPage = (page) => json(`${base.origin}/api/v4/users/${user.id}/events?after=${after}&before=${before}&per_page=100&page=${page}&sort=asc`, { headers, signal });
+  for (let first = 1; first <= 200; first += GITLAB_PAGES_AT_ONCE) {
+    // Pages past the end come back empty; the loop below returns before reading them.
+    const batch = await Promise.all(Array.from({ length: GITLAB_PAGES_AT_ONCE }, (_, index) => fetchPage(first + index)));
+    for (const [index, { data: events, headers: responseHeaders }] of batch.entries()) {
+      if (!Array.isArray(events)) throw new Error('Invalid GitLab events');
+      for (const event of events) {
+        if (!Number.isSafeInteger(event.id) || !Number.isFinite(Date.parse(event.created_at))) throw new Error('Invalid GitLab event');
+        if (event.author_id !== user.id || seen.has(event.id)) continue;
+        seen.add(event.id);
+        const date = new Date(event.created_at).toISOString().slice(0, 10);
+        if (date >= window.from && date <= window.to && Date.parse(event.created_at) <= Date.parse(window.until)) {
+          counts.set(date, (counts.get(date) ?? 0) + 1);
+        }
       }
+      const next = responseHeaders.get('x-next-page');
+      if (next === '' || (next === null && events.length < 100)) return calendar(window, counts);
+      if (next !== null && Number(next) !== first + index + 1) throw new Error('Invalid GitLab pagination');
     }
-    const next = responseHeaders.get('x-next-page');
-    if (next === '' || (next === null && events.length < 100)) return calendar(window, counts);
-    if (next !== null && Number(next) !== page + 1) throw new Error('Invalid GitLab pagination');
   }
   throw new Error('Incomplete GitLab history');
 }

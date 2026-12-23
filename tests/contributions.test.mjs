@@ -55,3 +55,23 @@ test('contribution aggregates preserve dates, privacy and provider failures', as
     assert.equal(response.headers.Allow, 'GET, HEAD');
   } finally { mock.restoreAll(); }
 });
+
+test('GitLab pages are fetched in parallel batches and all of them are counted', async () => {
+  const window = dateWindow(new Date('2026-09-18T12:00:00Z'));
+  const LAST = 20;
+  let active = 0;
+  let peak = 0;
+  mock.method(globalThis, 'fetch', async (url) => {
+    if (String(url).endsWith('/user')) return Response.json({ id: 3, username: 'suenot' });
+    const page = Number(new URL(url).searchParams.get('page'));
+    peak = Math.max(peak, ++active);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    active--;
+    const events = page > LAST ? [] : Array.from({ length: 100 }, (_, i) => ({ id: page * 1000 + i, author_id: 3, created_at: `${window.from}T05:00:00Z` }));
+    return Response.json(events, { headers: { 'x-next-page': page < LAST ? String(page + 1) : '' } });
+  });
+  try {
+    assert.equal((await gitlab(window, 'test-token')).total, LAST * 100);
+    assert.equal(peak, 8);
+  } finally { mock.restoreAll(); }
+});
