@@ -6,11 +6,13 @@ to the live `/api/contributions`.
 - `/api/contributions` is a native Vercel Node function. GitHub and GitLab are
   queried on the server; the browser receives only dates, counts, source status,
   and the update time. No repository names, commit messages, or credentials are
-  returned. A cold call takes about ten seconds: a year of GitLab events is over
-  50 pages, read eight at a time under a 40 s limit; a page that
-  times out or answers 5xx is asked up to three times. The reason of a failed
-  source goes to the function log. The function caches complete results for one hour and partial results for one
-  minute. An unavailable source is never displayed as zero.
+  returned. Each source is one GraphQL request, so a cold call takes a few
+  seconds. GitLab marks its calendar field as an experiment; when it fails, the
+  function reads the Events API instead: over 50 pages, eight at a time under a
+  40 s limit, and a page that times out or answers 5xx is asked up to three
+  times. The switch to events and the reason of a failed source go to the
+  function log. The function caches complete results for one hour and partial
+  results for one minute. An unavailable source is never displayed as zero.
 - `/api/activity` is the Cloudflare Worker `suenot-activity` (`worker/`), on the
   routes `www.suenot.com/api/activity*` and `suenot.com/api/activity*` of the
   suenot.com zone. Its cron (`55 23 * * *`, UTC) calls the Vercel function once a
@@ -45,18 +47,22 @@ Production environment variables (encrypted in the Vercel project):
   with `read_api`. Leave unset until that credential is available.
 - `CONTRIBUTIONS_GITLAB_URL`: `https://gitlab.com`.
 
-Load the GitLab.com token from `~/.zshrc` as `GITLAB_COM_READ_API_TOKEN`, following
+The GitLab.com token is stored in KeyBook as `GITLAB_COM_READ_API_TOKEN`, following
 the owner's credential storage convention. The previously configured `SUENOT_CONTRIBUTIONS_TOKEN`
 belongs to the unrelated self-hosted GitLab instance: never send that token to
 GitLab.com. Token values must never be committed or prefixed with `PUBLIC_`.
 
 GitHub's authenticated GraphQL contribution calendar includes the private
 activity accessible to the token and follows GitHub's contribution rules.
-GitLab's authenticated Events API counts activity events, including private
-projects: one push event is one event, even when the push contains many commits.
-Events are paginated, filtered by UTC date and author, and deduplicated by ID.
-The window covers the last twelve months through today. GitLab event retention
-and account permissions can limit the history available from its API.
+GitLab's contribution calendar (GraphQL `currentUser.contributionCalendar`) is
+the heatmap of the profile as its owner sees it, so private projects count
+without being shown on the public profile. One push is one contribution, even
+when it contains many commits; creating or moving a project is none. The
+calendar is used only while the account's timezone is UTC, like the window. The
+Events API fallback follows the same rules: events are filtered by UTC date and
+author, deduplicated by ID, and project events are left out. On 2026-12-24 both
+ways gave the same count for every day. The window covers the last twelve months
+through today.
 
 Source totals stay separate. The combined daily grid adds their counts and does
 not deduplicate work mirrored between platforms. API figures can differ from a

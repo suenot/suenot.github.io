@@ -14,6 +14,7 @@ test('contribution aggregates preserve dates, privacy and provider failures', as
   const requests = [];
   const fake = mock.method(globalThis, 'fetch', async (url, options) => {
     requests.push([String(url), options]);
+    if (String(url) === 'https://gitlab.com/api/graphql') return Response.json({ errors: [{ message: 'field removed' }] });
     if (String(url).includes('graphql')) return Response.json({ data: {
       viewer: { login: 'suenot', contributionsCollection: { contributionCalendar: {
         totalContributions: 7, weeks: [{ contributionDays: [{ date: window.from, contributionCount: 7 }] }],
@@ -25,6 +26,7 @@ test('contribution aggregates preserve dates, privacy and provider failures', as
       event,
       { ...event, id: 2, created_at: '2025-09-18T23:59:00Z' },
       { ...event, id: 3, author_id: 4 },
+      { ...event, id: 5, push_data: undefined, action_name: 'created', target_type: 'Project' },
     ], { headers: { 'x-next-page': '2' } });
     return Response.json([event, { ...event, id: 4, created_at: `${window.to}T07:00:00Z` }], { headers: { 'x-next-page': '' } });
   });
@@ -33,7 +35,7 @@ test('contribution aggregates preserve dates, privacy and provider failures', as
     assert.equal(gh.total, 7);
     const gl = await gitlab(window, 'test-token');
     assert(requests.filter(([url]) => !url.includes('graphql')).every(([url]) => new URL(url).origin === 'https://gitlab.com'), 'GitLab activity must use the intended instance');
-    assert.equal(gl.total, 2, 'pushes count as events, duplicate IDs and out-of-range events are excluded');
+    assert.equal(gl.total, 2, 'pushes count as events; duplicate IDs, out-of-range events and created projects are excluded');
     assert.equal(gl.days.at(-1).count, 1);
     assert(!JSON.stringify(gl).includes('private'));
     assert(requests.every(([, options]) => options.redirect === 'error'));
@@ -62,12 +64,13 @@ test('GitLab pages are fetched in parallel batches and all of them are counted',
   let active = 0;
   let peak = 0;
   mock.method(globalThis, 'fetch', async (url) => {
+    if (String(url).endsWith('/graphql')) return new Response('', { status: 500 });
     if (String(url).endsWith('/user')) return Response.json({ id: 3, username: 'suenot' });
     const page = Number(new URL(url).searchParams.get('page'));
     peak = Math.max(peak, ++active);
     await new Promise((resolve) => setTimeout(resolve, 5));
     active--;
-    const events = page > LAST ? [] : Array.from({ length: 100 }, (_, i) => ({ id: page * 1000 + i, author_id: 3, created_at: `${window.from}T05:00:00Z` }));
+    const events = page > LAST ? [] : Array.from({ length: 100 }, (_, i) => ({ id: page * 1000 + i, author_id: 3, created_at: `${window.from}T05:00:00Z`, push_data: {} }));
     return Response.json(events, { headers: { 'x-next-page': page < LAST ? String(page + 1) : '' } });
   });
   try {
@@ -80,13 +83,36 @@ test('a GitLab page that fails once is asked again', async () => {
   const window = dateWindow(new Date('2026-09-18T12:00:00Z'));
   let failures = 0;
   mock.method(globalThis, 'fetch', async (url) => {
+    if (String(url).endsWith('/graphql')) return new Response('', { status: 500 });
     if (String(url).endsWith('/user')) return Response.json({ id: 3, username: 'suenot' });
     const page = Number(new URL(url).searchParams.get('page'));
     if (page === 2 && failures++ === 0) return new Response('', { status: 502 });
-    const events = page > 2 ? [] : [{ id: page, author_id: 3, created_at: `${window.from}T05:00:00Z` }];
+    const events = page > 2 ? [] : [{ id: page, author_id: 3, created_at: `${window.from}T05:00:00Z`, target_type: 'Issue' }];
     return Response.json(events, { headers: { 'x-next-page': page < 2 ? '2' : '' } });
   });
   try {
     assert.equal((await gitlab(window, 'test-token')).total, 2);
+  } finally { mock.restoreAll(); }
+});
+
+test('the GitLab calendar is read in one request, and a bad one falls back to events', async () => {
+  const window = dateWindow(new Date('2026-09-18T12:00:00Z'));
+  const good = { totalCount: 9, utcOffset: 0, days: [{ date: '2025-09-18', count: 2 }, { date: window.from, count: 3 }, { date: window.to, count: 4 }] };
+  let answer = good;
+  const urls = [];
+  mock.method(globalThis, 'fetch', async (url) => {
+    urls.push(String(url));
+    if (String(url).endsWith('/graphql')) return Response.json({ data: { currentUser: { username: 'suenot', contributionCalendar: answer } } });
+    if (String(url).endsWith('/user')) return Response.json({ id: 3, username: 'suenot' });
+    return Response.json([{ id: 1, author_id: 3, created_at: `${window.from}T05:00:00Z`, push_data: {} }], { headers: { 'x-next-page': '' } });
+  });
+  try {
+    const result = await gitlab(window, 'test-token');
+    assert.equal(result.total, 7, 'days outside the window are left out');
+    assert.equal(result.days.at(-1).count, 4);
+    assert.deepEqual(urls, ['https://gitlab.com/api/graphql']);
+    for (answer of [null, { ...good, days: [] }, { ...good, utcOffset: 14400 }, { ...good, totalCount: 10 }]) {
+      assert.equal((await gitlab(window, 'test-token')).total, 1);
+    }
   } finally { mock.restoreAll(); }
 });

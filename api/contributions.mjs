@@ -77,11 +77,34 @@ export async function github(window, token) {
   return result;
 }
 
+/** The heatmap of the GitLab profile, private projects included: the whole year in one request. */
+async function gitlabCalendar(window, base, headers) {
+  const { data } = await json(`${base.origin}/api/graphql`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query: '{ currentUser { username contributionCalendar { totalCount utcOffset days { date count } } } }' }),
+  });
+  const user = data.data?.currentUser;
+  const source = user?.contributionCalendar;
+  if (data.errors?.length || user?.username !== 'suenot' || !source?.days?.length) throw new Error('no calendar in the answer');
+  // GitLab counts days in the account's timezone; the window is in UTC.
+  if (source.utcOffset !== 0) throw new Error('the calendar is not in UTC');
+  const counts = new Map(source.days.map((day) => [day.date, day.count]));
+  if (source.days.reduce((sum, day) => sum + day.count, 0) !== source.totalCount || counts.size !== source.days.length) throw new Error('incomplete calendar');
+  return calendar(window, counts);
+}
+
 export async function gitlab(window, token, origin = GITLAB_ORIGIN) {
   if (!token) throw new Error('GitLab credentials unavailable');
   const base = new URL(origin);
   if (base.protocol !== 'https:' || base.username || base.password || base.pathname !== '/') throw new Error('Invalid GitLab origin');
   const headers = { Authorization: `Bearer ${token}` };
+  // GitLab marks the calendar field as an experiment, so the Events API stays as the fallback.
+  try {
+    return await gitlabCalendar(window, base, headers);
+  } catch (error) {
+    console.warn(`contributions: gitlab calendar failed (${error.message}), reading events`);
+  }
   const signal = AbortSignal.timeout(40_000);
   const { data: user } = await retried(`${base.origin}/api/v4/user`, { headers, signal });
   if (user.username !== 'suenot' || !Number.isSafeInteger(user.id)) throw new Error('Unexpected GitLab account');
@@ -98,6 +121,8 @@ export async function gitlab(window, token, origin = GITLAB_ORIGIN) {
       for (const event of events) {
         if (!Number.isSafeInteger(event.id) || !Number.isFinite(Date.parse(event.created_at))) throw new Error('Invalid GitLab event');
         if (event.author_id !== user.id || seen.has(event.id)) continue;
+        // Created, moved or joined projects: the calendar does not count them either.
+        if (!event.push_data && (event.target_type ?? 'Project') === 'Project') continue;
         seen.add(event.id);
         const date = new Date(event.created_at).toISOString().slice(0, 10);
         if (date >= window.from && date <= window.to && Date.parse(event.created_at) <= Date.parse(window.until)) {

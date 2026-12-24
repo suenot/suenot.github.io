@@ -351,7 +351,7 @@ const t = getContributions(locale);
 
   /**
    * The daily snapshot from Cloudflare (worker/index.mjs) answers at once. The live Vercel
-   * function collects from GitHub and GitLab and takes about ten seconds on a cold cache,
+   * function collects from GitHub and GitLab and takes a few seconds on a cold cache,
    * so it is only the fallback: no snapshot, a broken one or one older than two days.
    */
   async function loadPayload(): Promise<Payload | null> {
