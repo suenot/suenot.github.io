@@ -7,6 +7,13 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-24
+
+### Changed
+
+- GitLab activity comes from GitLab's own contribution calendar: one request for the whole year instead of more than 50, so it no longer runs into the API rate limit as the activity grows. Reading events page by page stays as the fallback.
+- GitLab totals are about 6% lower: creating or moving a project no longer counts as activity, the same rule as on the GitLab profile.
+
 ## [0.18.2] - 2026-12-24
 
 ### Fixed

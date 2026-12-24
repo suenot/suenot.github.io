@@ -54,7 +54,7 @@ Content rendered after load dispatches `hud:enhance` on its root (see
 
 Code activity (the last section on the homepage, numbered 08) loads its data
 after the page: the daily snapshot answers at once, the live API it falls back
-to takes about ten seconds when cold (docs/contributions.md). Until then
+to takes a few seconds when cold (docs/contributions.md). Until then
 a skeleton holds the loaded layout (ghost totals, range and update rows, the
 month labels and the twelve-month grid), so nothing jumps when the data lands.
 With motion allowed the grid plays as an equalizer: each week is a frequency
