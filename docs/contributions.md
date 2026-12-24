@@ -7,8 +7,9 @@ to the live `/api/contributions`.
   queried on the server; the browser receives only dates, counts, source status,
   and the update time. No repository names, commit messages, or credentials are
   returned. A cold call takes about ten seconds: a year of GitLab events is over
-  50 pages, read eight at a time under a 40 s limit. The
-  function caches complete results for one hour and partial results for one
+  50 pages, read eight at a time under a 40 s limit; a page that
+  times out or answers 5xx is asked up to three times. The reason of a failed
+  source goes to the function log. The function caches complete results for one hour and partial results for one
   minute. An unavailable source is never displayed as zero.
 - `/api/activity` is the Cloudflare Worker `suenot-activity` (`worker/`), on the
   routes `www.suenot.com/api/activity*` and `suenot.com/api/activity*` of the
