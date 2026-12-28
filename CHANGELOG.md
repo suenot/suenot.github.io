@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-28
+
+### Added
+
+- Coins (coins.marketmaker.cc) in the project list and on the algotrading page: the ticker each exchange trades a coin under.
+
 ## [0.19.0] - 2026-12-24
 
 ### Changed

@@ -175,6 +175,8 @@ export const home = {
           'Open benchmark of trading models: 1,382 weekly decisions on nine Binance pairs, returns after costs, accuracy and a comparison with plain holding.',
         'Trading logos':
           'Coin, exchange and AI logos for trading products: the full set to download or embed from a CDN.',
+        Coins:
+          'Which ticker each exchange trades a coin under, how many coins one contract holds, and where the same ticker is another coin. Open API and MCP.',
         'Trading themes':
           'UI themes of exchanges and trading products, light and dark, with live preview and CSS, JSON and Tailwind export.',
         ZigBolt:
@@ -529,6 +531,8 @@ export const home = {
           'Открытый бенчмарк торговых моделей: 1382 недельных решения на девяти парах Binance, доходность после издержек, точность и сравнение с простой покупкой и удержанием.',
         'Trading logos':
           'Логотипы монет, бирж и AI-сервисов для торговых продуктов: весь набор можно скачать или встроить с CDN.',
+        Coins:
+          'Под каким тикером каждая биржа торгует монету, сколько монет в одном контракте и где тот же тикер означает другую монету. Открытые API и MCP.',
         'Trading themes':
           'Темы интерфейса бирж и торговых продуктов, светлые и темные, с предпросмотром и экспортом в CSS, JSON и Tailwind.',
         ZigBolt:
@@ -889,6 +893,8 @@ export const home = {
           '交易模型的开放基准：九个 Binance 交易对上的 1382 个每周决策，扣除成本后的收益、准确率以及与单纯持有的对比。',
         'Trading logos':
           '面向交易产品的币种、交易所和 AI 标志：可下载全套，或通过 CDN 嵌入。',
+        Coins:
+          '各交易所以什么代码交易同一种币，一张合约包含多少枚币，以及相同代码在哪里代表另一种币。开放 API 和 MCP。',
         'Trading themes':
           '交易所和交易产品的界面主题，含浅色和深色，支持实时预览并可导出为 CSS、JSON 和 Tailwind。',
         ZigBolt:
@@ -1231,6 +1237,8 @@ export const home = {
           '트레이딩 모델 공개 벤치마크: Binance 9개 페어에서 1,382건의 주간 결정, 비용 차감 후 수익률, 정확도, 단순 보유와의 비교.',
         'Trading logos':
           '트레이딩 제품용 코인, 거래소, AI 로고: 전체 세트를 내려받거나 CDN으로 임베드할 수 있습니다.',
+        Coins:
+          '거래소마다 코인이 어떤 티커로 거래되는지, 계약 1개에 코인이 몇 개 담기는지, 같은 티커가 다른 코인인 곳은 어디인지 보여줍니다. 공개 API와 MCP.',
         'Trading themes':
           '거래소와 트레이딩 제품의 UI 테마, 라이트와 다크 모드, 실시간 미리보기와 CSS, JSON, Tailwind 내보내기.',
         ZigBolt:
@@ -1578,6 +1586,8 @@ export const home = {
           'トレーディングモデルのオープンベンチマーク。Binance の 9 ペアで 1,382 回の週次判断、コスト控除後のリターン、精度、単純保有との比較。',
         'Trading logos':
           'トレーディング製品向けのコイン、取引所、AI のロゴ。全セットをダウンロードするか CDN から埋め込めます。',
+        Coins:
+          '各取引所がコインをどのティッカーで取引しているか、1 契約あたりの枚数、同じティッカーが別のコインを指す場所が分かります。公開 API と MCP。',
         'Trading themes':
           '取引所とトレーディング製品の UI テーマ。ライトとダーク、ライブプレビュー、CSS・JSON・Tailwind への書き出し。',
         ZigBolt:
@@ -1925,6 +1935,8 @@ export const home = {
           'معيار مفتوح لنماذج التداول: 1382 قراراً أسبوعياً على تسعة أزواج في Binance، والعوائد بعد التكاليف، والدقة، ومقارنة مع الاحتفاظ البسيط.',
         'Trading logos':
           'شعارات العملات والبورصات وخدمات AI لمنتجات التداول: المجموعة كاملة للتنزيل أو للتضمين من CDN.',
+        Coins:
+          'الرمز الذي تتداول به كل بورصة العملة، وعدد العملات في العقد الواحد، وأين يدل الرمز نفسه على عملة أخرى. واجهة API وMCP مفتوحتان.',
         'Trading themes':
           'سمات واجهة للبورصات ومنتجات التداول، فاتحة وداكنة، مع معاينة حية وتصدير إلى CSS وJSON وTailwind.',
         ZigBolt:
