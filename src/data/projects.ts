@@ -48,6 +48,7 @@ export const projects: ProjectGroup[] = [
       { name: 'Jev Bots Bench', marketmaker: true, descKey: 'Jev Bots Bench', tags: ['Benchmarks', 'Binance', 'Models'], url: 'https://jev-bots-bench.marketmaker.cc/', status: 'active', years: [2026] },
       { name: 'Trading logos', marketmaker: true, descKey: 'Trading logos', tags: ['Cloudflare R2', 'CDN', 'SVG'], url: 'https://logos.marketmaker.cc/', status: 'active', years: [2026] },
       { name: 'Trading themes', marketmaker: true, descKey: 'Trading themes', tags: ['CSS', 'JSON', 'Tailwind'], url: 'https://themes.marketmaker.cc/', status: 'active', years: [2026] },
+      { name: 'Coins', marketmaker: true, descKey: 'Coins', tags: ['SolidJS', 'Cloudflare Workers', 'MCP'], url: 'https://coins.marketmaker.cc/', status: 'active', years: [2026] },
       { name: 'ZigBolt', descKey: 'ZigBolt', tags: ['Zig', 'HFT', 'IPC'], url: 'https://github.com/suenot/zigbolt', status: 'active', years: [2026] },
       { name: 'trading-ipc-bench', descKey: 'trading-ipc-bench', tags: ['Go', 'C++', 'Benchmarks'], url: 'https://github.com/suenot/trading-ipc-bench', status: 'active', years: [2026] },
       { name: 'UI for Marketmaker.cc', marketmaker: true, descKey: 'UI for Marketmaker.cc', tags: ['React', 'TypeScript', 'Tailwind CSS'], url: 'https://ui.marketmaker.cc/', status: 'active', years: [2026] },
